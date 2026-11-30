@@ -1,0 +1,10 @@
+{
+  "name": "moms-twin-bliss-shop",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "razorpay": "^2.9.6",
+    "nodemailer": "10.0.13",
+    "js-yaml": "5.5.0"
+  }
+}

@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta
+    name="description"
+    content="Mom's Twin Bliss Skin & Hair Care"
+  >
+
+  <title>Mom's Twin Bliss | Skin & Hair Care</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    /* ================================
+       PAYMENT SECTION
+    ================================= */
+
+    .upi-payment {
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 16px;
+      background: #fff8fb;
+      border: 1px solid #f0d4df;
+      text-align: center;
+    }
+
+    .upi-payment h3 {
+      margin-bottom: 8px;
+    }
+
+    .upi-qr {
+      width: 220px;
+      max-width: 80%;
+      margin: 15px auto;
+      display: block;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      background: #fff;
+    }
+
+    .upi-id-box {
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid #ddd;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .payment-note {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #666;
+    }
+
+    .delivery-box {
+      margin: 15px 0;
+      padding: 14px;
+      border-radius: 10px;
+      background: #f8f8f8;
+    }
+
+    .delivery-box strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .payment-buttons {
+      display: grid;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    /* ================================
+       BILL
+    ================================= */
+
+    #billArea {
+      background: #fff;
+      color: #222;
+    }
+
+    .bill {
+      max-width: 700px;
+      margin: auto;
+      padding: 30px;
+      font-family: Arial, sans-serif;
+    }
+
+    .bill-header {
+      text-align: center;
+      border-bottom: 2px solid #e168a1;
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+    }
+
+    .bill-header h1 {
+      margin: 0;
+      color: #d85b94;
+    }
+
+    .bill-header p {
+      margin: 5px 0;
+    }
+
+    .bill-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .bill-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    .bill-table th,
+    .bill-table td {
+      border: 1px solid #ddd;
+      padding: 9px;
+      text-align: left;
+    }
+
+    .bill-table th {
+      background: #fff1f6;
+    }
+
+    .bill-total {
+      margin-top: 15px;
+      margin-left: auto;
+      max-width: 300px;
+    }
+
+    .bill-total div {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+    }
+
+    .bill-grand-total {
+      border-top: 2px solid #e168a1;
+      margin-top: 8px;
+      padding-top: 8px !important;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .bill-footer {
+      text-align: center;
+      margin-top: 30px;
+      padding-top: 15px;
+      border-top: 1px solid #ddd;
+      font-size: 13px;
+    }
+
+    .bill-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+
+      #billArea,
+      #billArea * {
+        visibility: visible;
+      }
+
+      #billArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
+
+      .bill-actions {
+        display: none !important;
+      }
+
+      .bill {
+        padding: 15px;
+      }
+    }
+
+    @media(max-width:600px) {
+      .bill-info {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="site-header">
+  <div class="container nav-wrap">
+
+    <a href="#home" class="brand">
+      <img
+        src="assets/logo-circle.png"
+        alt="Mom's Twin Bliss Skin & Hair Care"
+      >
+    </a>
+
+    <button class="menu-toggle" aria-label="Menu">☰</button>
+
+    <nav class="nav">
+      <a href="#home">Home</a>
+      <a href="#shop">Shop</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+
+      <button class="cart-button" id="cartButton">
+        🛍 Cart <span id="cartCount">0</span>
+      </button>
+    </nav>
+
+  </div>
+</header>
+
+<main>
+
+<section id="home" class="hero">
+  <div class="container hero-grid">
+
+    <div>
+      <p class="eyebrow">MOM'S TWIN BLISS</p>
+
+      <h1>
+        Skin &amp; Hair care made with <span>Love.</span>
+      </h1>
+
+      <p class="hero-text">
+        Simple, beautiful everyday care for you and families.
+        Shop your favourites and order without creating an account.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#shop">
+          Shop Now
+        </a>
+
+        <a
+          class="btn btn-whatsapp"
+          id="heroWhatsApp"
+          href="#"
+          target="_blank"
+        >
+          WhatsApp Us
+        </a>
+      </div>
+
+      <div class="hero-points">
+        <span>✓ No login required</span>
+        <span>✓ Easy checkout</span>
+        <span>✓ UPI payment</span>
+      </div>
+
+    </div>
+
+    <div class="hero-logo">
+      <div class="gold-ring"></div>
+
+      <img
+        src="assets/logo-circle.png"
+        alt="Mom's Twin Bliss logo"
+      >
+    </div>
+
+  </div>
+</section>
+<!-- ALL PRODUCTS FULL-SCREEN IMAGE -->
+<section class="all-products-banner">
+  <img
+    src="assets/all-products.png"
+    alt="Mom's Twin Bliss Skin & Hair Care Products"
+  >
+</section>
+
+<section id="shop" class="section shop">
+
+  <div class="container">
+
+    <div class="section-heading">
+      <p class="section-tag">SHOP</p>
+
+      <h2>Choose your favourites</h2>
+
+      <p>
+        Select products, choose quantity and add them to your cart.
+        No customer account is needed.
+      </p>
+    </div>
+
+    <div class="category-tabs" id="categoryTabs"></div>
+
+    <div class="product-grid" id="productGrid"></div>
+
+    <div
+      class="empty-products"
+      id="emptyProducts"
+      hidden
+    >
+      No products are currently available in this category.
+    </div>
+
+  </div>
+
+</section>
+
+
+<section id="about" class="section about">
+
+  <div class="container two-col">
+
+    <div>
+
+      <p class="section-tag">ABOUT US</p>
+
+      <h2>
+        A little bliss in every routine.
+      </h2>
+
+      <p>
+        Mom's Twin Bliss brings skin and hair care into simple,
+        comfortable everyday routines.
+      </p>
+
+      <p>
+        We want shopping to be easy too: select what you need,
+        enter your delivery details and pay using UPI — or
+        simply send the order to us on WhatsApp.
+      </p>
+
+    </div>
+
+    <div class="about-card">
+
+      <div class="about-icon">♡</div>
+
+      <h3>Customer-friendly shopping</h3>
+
+      <ul>
+        <li>No sign-up or login</li>
+        <li>Cart and quantity selection</li>
+        <li>Delivery address at checkout</li>
+        <li>UPI / Google Pay payment</li>
+        <li>WhatsApp order confirmation</li>
+      <!--  <li>Printable bill</li>-->
+      </ul>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<section id="contact" class="section contact">
+
+  <div class="container contact-box">
+
+    <div>
+
+      <p class="section-tag">NEED HELP?</p>
+
+      <h2>
+        Message us directly.
+      </h2>
+
+      <p>
+        Ask about products, stock, offers, delivery or your order.
+      </p>
+
+    </div>
+
+    <a
+      class="btn btn-whatsapp large"
+      id="contactWhatsApp"
+      href="#"
+      target="_blank"
+    >
+      💬 Chat on WhatsApp
+    </a>
+
+  </div>
+
+</section>
+
+</main>
+
+
+<footer class="footer">
+
+  <div class="container footer-wrap">
+
+    <div>
+      <strong>Mom's Twin Bliss</strong>
+      <span>Skin &amp; Hair Care</span>
+    </div>
+
+    <p>
+      © <span id="year"></span>
+      Mom's Twin Bliss. All rights reserved.
+    </p>
+
+  </div>
+
+</footer>
+
+
+<!-- CART DRAWER -->
+
+<div class="overlay" id="overlay"></div>
+
+<aside
+  class="cart-drawer"
+  id="cartDrawer"
+  aria-label="Shopping cart"
+>
+
+  <div class="drawer-head">
+
+    <h2>Your Cart</h2>
+
+    <button
+      class="icon-button"
+      id="closeCart"
+    >
+      ×
+    </button>
+
+  </div>
+
+  <div
+    id="cartItems"
+    class="cart-items"
+  ></div>
+
+  <div class="cart-footer">
+
+    <div class="total-row">
+      <span>Subtotal</span>
+      <strong id="cartSubtotal">₹0</strong>
+    </div>
+
+    <p class="small-note">
+      Delivery charge will be calculated based on your state.
+    </p>
+
+    <button
+      class="btn btn-primary full"
+      id="checkoutButton"
+    >
+      Continue to Checkout
+    </button>
+
+    <button
+      class="btn btn-whatsapp full"
+      id="cartWhatsApp"
+    >
+      Order via WhatsApp
+    </button>
+
+  </div>
+
+</aside>
+
+
+<!-- CHECKOUT MODAL -->
+
+<div
+  class="modal-backdrop"
+  id="checkoutModal"
+>
+
+  <div class="checkout-modal">
+
+    <button
+      class="modal-close"
+      id="closeCheckout"
+    >
+      ×
+    </button>
+
+    <div id="checkoutStep">
+
+      <p class="section-tag">
+        CHECKOUT
+      </p>
+
+      <h2>
+        Delivery details
+      </h2>
+
+      <p class="modal-intro">
+        No login is required. Enter your details to continue.
+      </p>
+
+
+      <form id="checkoutForm">
+
+        <div class="form-grid">
+
+          <label>
+            Full name
+            <input
+              required
+              name="name"
+              autocomplete="name"
+            >
+          </label>
+
+
+          <label>
+            Mobile number
+            <input
+              required
+              name="phone"
+              inputmode="tel"
+              autocomplete="tel"
+            >
+          </label>
+
+
+          <label class="full-field">
+            Email
+            <span class="optional">(optional)</span>
+
+            <input
+              type="email"
+              name="email"
+              autocomplete="email"
+            >
+          </label>
+
+
+          <label class="full-field">
+            Address
+
+            <input
+              required
+              name="address"
+              autocomplete="street-address"
+            >
+          </label>
+
+
+          <label>
+            City
+
+            <input
+              required
+              name="city"
+              autocomplete="address-level2"
+            >
+          </label>
+
+
+          <label>
+            State
+
+            <input
+              required
+              name="state"
+              autocomplete="address-level1"
+              value="Tamil Nadu"
+            >
+          </label>
+
+
+          <label>
+            PIN code
+
+            <input
+              required
+              name="pincode"
+              inputmode="numeric"
+              autocomplete="postal-code"
+            >
+          </label>
+
+
+          <label class="full-field">
+            Order note
+            <span class="optional">(optional)</span>
+
+            <textarea
+              name="note"
+              rows="2"
+              placeholder="Any delivery instructions?"
+            ></textarea>
+
+          </label>
+
+        </div>
+
+
+        <!-- ORDER SUMMARY -->
+
+        <div
+          class="checkout-summary"
+          id="checkoutSummary"
+        ></div>
+
+
+        <!-- DELIVERY -->
+
+        <div
+          class="delivery-box"
+          id="deliveryBox"
+        >
+          <strong>
+            Delivery charge
+          </strong>
+
+          <span id="deliveryText">
+            Enter your state to calculate delivery.
+          </span>
+        </div>
+
+
+        <!-- PAYMENT -->
+
+        <div class="payment-choice">
+
+          <label class="pay-option">
+
+            <input
+              type="radio"
+              name="payMethod"
+              value="online"
+              checked
+            >
+
+            <span>
+              <strong>
+                Pay using UPI
+              </strong>
+
+              <small>
+                Google Pay / PhonePe / Paytm / other UPI apps
+              </small>
+            </span>
+
+          </label>
+
+
+          <!-- <label class="pay-option">
+
+            <input
+              type="radio"
+              name="payMethod"
+              value="whatsapp"
+            >
+
+            <span>
+              <strong>
+                Order via WhatsApp
+              </strong>
+
+              <small>
+                Contact us before payment
+              </small>
+            </span>
+
+          </label> -->
+
+        </div>
+
+
+      
+        <div class="payment-buttons">
+
+          <button
+            class="btn btn-primary full"
+            type="submit"
+            id="payButton"
+          >
+            Continue to Pay
+          </button>
+
+
+          <button
+            class="btn btn-whatsapp full"
+            type="button"
+            id="checkoutWhatsApp"
+          >
+            Send Order on WhatsApp
+          </button>
+
+        </div>
+
+
+        <p class="secure-note">
+          🔒 No customer account is required.
+        </p>
+
+      </form>
+
+    </div>
+
+
+    <!-- SUCCESS -->
+
+    <div
+      id="successStep"
+      class="success-step"
+      hidden
+    >
+
+      <div class="success-icon">
+        ✓
+      </div>
+
+      <h2>
+        Order placed!
+      </h2>
+
+      <p id="successText"></p>
+
+
+      <div class="bill-actions">
+
+        <!-- <button
+          class="btn btn-primary"
+          id="printBill"
+        >
+          🖨 Print Bill
+        </button>
+
+
+        <button
+          class="btn btn-whatsapp"
+          id="successWhatsApp"
+        >
+          💬 Send WhatsApp
+        </button>
+
+
+        <button
+          class="btn"
+          id="successEmail"
+        >
+          ✉ Email Order
+        </button>
+
+      </div> -->
+
+
+      <button
+        class="btn btn-primary"
+        id="successClose"
+      >
+        Continue Shopping
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- PRINTABLE BILL -->
+
+<div
+  id="billArea"
+  hidden
+>
+
+  <div class="bill">
+
+    <div class="bill-header">
+
+      <h1>
+        Mom's Twin Bliss
+      </h1>
+
+      <p>
+        Skin &amp; Hair Care
+      </p>
+
+      <p>
+        Order Invoice
+      </p>
+
+    </div>
+
+
+    <div
+      class="bill-info"
+      id="billCustomer"
+    ></div>
+
+
+    <table class="bill-table">
+
+      <thead>
+
+        <tr>
+          <th>Product</th>
+          <th>Qty</th>
+          <th>Price</th>
+          <th>Total</th>
+        </tr>
+
+      </thead>
+
+      <tbody id="billItems"></tbody>
+
+    </table>
+
+
+    <div
+      class="bill-total"
+      id="billTotals"
+    ></div>
+
+
+    <div class="bill-footer">
+
+      <p>
+        Thank you for shopping with Mom's Twin Bliss ♡
+      </p>
+
+      <p>
+        Please keep this bill for your records.
+      </p>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="product.js"></script>
+<script src="script.js"></script>
+<script src="config.js"></script>
+<script src="product.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>

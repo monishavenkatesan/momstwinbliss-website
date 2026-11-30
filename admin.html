@@ -1,0 +1,1861 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard | Mom's Twin Bliss</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --green: #526b50;
+      --light-green: #edf2e9;
+      --beige: #faf7f0;
+      --pink: #d58d9b;
+      --text: #343b32;
+      --border: #e4e4dc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--beige);
+      color: var(--text);
+    }
+
+    header {
+      background: white;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 21px;
+      color: var(--green);
+    }
+
+    header p { margin: 5px 0 0; font-size: 13px; }
+
+    main {
+      max-width: 1200px;
+      margin: auto;
+      padding: 24px;
+    }
+
+    .panel, .stat {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat small { color: #697166; }
+
+    .stat strong {
+      display: block;
+      font-size: 25px;
+      margin-top: 10px;
+    }
+
+    h2 { font-size: 18px; margin-top: 0; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 7px;
+      padding: 10px 14px;
+      background: var(--green);
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button.secondary {
+      background: var(--light-green);
+      color: var(--green);
+    }
+
+    button.danger { background: #a43e48; }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d9ddd4;
+      border-radius: 7px;
+      margin-top: 5px;
+      font: inherit;
+      background: white;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check input { width: auto; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 12px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: #f7f8f3;
+      white-space: nowrap;
+    }
+
+    td { vertical-align: top; }
+
+    .muted {
+      color: #697166;
+      font-size: 13px;
+    }
+
+    .message {
+      padding: 10px 0;
+      white-space: pre-wrap;
+    }
+
+    .hidden { display: none !important; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      background: var(--light-green);
+      padding: 4px 8px;
+      border-radius: 20px;
+    }
+
+    #imagePreview {
+      width: 130px;
+      height: 130px;
+      object-fit: contain;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px;
+      background: white;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 700px) {
+      main { padding: 14px; }
+
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>Mom's Twin Bliss</h1>
+    <p>Skin &amp; Hair Care · Admin Dashboard</p>
+  </div>
+
+  <button id="logoutBtn" class="secondary hidden">Log out</button>
+</header>
+
+<main>
+
+  <div id="message" class="message" role="status">
+    Loading dashboard…
+  </div>
+
+  <!-- LOGIN -->
+  <section id="loginPanel" class="panel hidden">
+    <h2>Admin login</h2>
+    <p class="muted">
+      Sign in with your authorized administrator account.
+    </p>
+
+    <form id="loginForm">
+      <label>Email
+        <input id="email" type="email" autocomplete="username" required>
+      </label>
+
+      <label>Password
+        <input id="password" type="password" autocomplete="current-password" required>
+      </label>
+
+      <button type="submit">Sign in</button>
+    </form>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dashboard" class="hidden">
+
+    <div class="stats">
+      <div class="stat">
+        <small>Products</small>
+        <strong id="productCount">0</strong>
+      </div>
+
+      <div class="stat">
+        <small>Low stock (5 or less)</small>
+        <strong id="lowStock">0</strong>
+      </div>
+
+      <div class="stat">
+        <small>Total orders</small>
+        <strong id="orderCount">0</strong>
+      </div>
+
+      <div class="stat">
+        <small>Paid sales</small>
+        <strong id="paidSales">₹0</strong>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button id="productsTab">Products &amp; Stock</button>
+      <button id="ordersTab" class="secondary">Orders &amp; Sales</button>
+      <button id="refreshBtn" class="secondary">Refresh</button>
+    </div>
+
+    <!-- PRODUCTS SECTION -->
+    <section id="productsSection" class="panel">
+
+      <h2 id="productFormTitle">Add product</h2>
+
+      <form id="productForm">
+
+        <input id="productId" type="hidden">
+
+        <div class="form-grid">
+
+          <label>Product name
+            <input id="pName" required maxlength="150">
+          </label>
+
+          <label>Category
+            <input id="pCategory" value="Skin Care" maxlength="100">
+          </label>
+
+          <label>Selling price (₹)
+            <input id="pPrice" type="number" min="0" step="0.01" required>
+          </label>
+
+          <label>Old price (₹)
+            <input id="pOldPrice" type="number" min="0" step="0.01">
+          </label>
+
+          <label>Stock quantity
+            <input id="pStock" type="number" min="0" step="1" value="0" required>
+          </label>
+
+          <label>Offer text
+            <input id="pOffer" maxlength="100" placeholder="e.g. 10% OFF">
+          </label>
+
+          <label>Upload product image
+            <input
+              id="pImageFile"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+            >
+          </label>
+
+        </div>
+
+        <!-- IMAGE PREVIEW -->
+        <div id="imagePreviewBox" class="hidden" style="margin-bottom:15px;">
+          <p class="muted">Image preview</p>
+
+          <img id="imagePreview" alt="Product preview">
+
+          <button
+            type="button"
+            id="removeSelectedImage"
+            class="secondary"
+          >
+            Remove selected image
+          </button>
+        </div>
+
+        <!-- EXISTING IMAGE URL -->
+        <input id="pImage" type="hidden">
+
+        <label>Description
+          <textarea id="pDescription" rows="2"></textarea>
+        </label>
+
+        <label class="check">
+          <input id="pActive" type="checkbox" checked>
+          Visible in the storefront
+        </label>
+
+        <div class="actions">
+          <button type="submit" id="saveProductBtn">Save product</button>
+          <button type="button" id="cancelEdit" class="secondary">
+            Clear form
+          </button>
+        </div>
+
+      </form>
+
+      <hr style="border:0;border-top:1px solid var(--border);margin:22px 0">
+
+      <h2>Product inventory</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Visibility</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody id="productRows"></tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- ORDERS SECTION -->
+    <section id="ordersSection" class="panel hidden">
+
+      <h2>Orders &amp; Invoice Management</h2>
+
+      <p class="muted">
+        Filter, select, print and save customer invoices as PDF.
+      </p>
+
+      <div class="form-grid" style="margin:16px 0;">
+
+        <label>Order status
+          <select id="filterOrderStatus">
+            <option value="all">All order statuses</option>
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="processing">Processing</option>
+            <option value="shipped">Shipped</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </label>
+
+        <label>Payment status
+          <select id="filterPaymentStatus">
+            <option value="all">All payment statuses</option>
+            <option value="paid">Paid</option>
+            <option value="pending">Pending</option>
+            <option value="failed">Failed</option>
+            <option value="refunded">Refunded</option>
+          </select>
+        </label>
+
+        <label>From date
+          <input id="filterFromDate" type="date">
+        </label>
+
+        <label>To date
+          <input id="filterToDate" type="date">
+        </label>
+
+      </div>
+
+      <div class="actions" style="margin-bottom:16px;">
+
+        <button type="button" id="clearOrderFilters" class="secondary">
+          Clear filters
+        </button>
+
+        <button type="button" id="printFilteredOrders">
+          Print filtered invoices
+        </button>
+
+        <button type="button" id="printSelectedOrders" class="secondary">
+          Print selected
+        </button>
+
+        <button type="button" id="printAllOrders" class="secondary">
+          Print all invoices
+        </button>
+
+      </div>
+
+      <div class="actions" style="margin-bottom:12px;">
+
+        <label class="check">
+          <input type="checkbox" id="selectAllOrders">
+          Select all filtered orders
+        </label>
+
+        <span id="filteredOrderCount" class="pill">0 orders</span>
+        <span id="selectedOrderCount" class="pill">0 selected</span>
+
+      </div>
+
+      <div class="table-wrap">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Select</th>
+              <th>Date</th>
+              <th>Customer</th>
+              <th>Total</th>
+              <th>Payment</th>
+              <th>Order status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody id="orderRows"></tbody>
+        </table>
+
+      </div>
+
+    </section>
+
+  </section>
+
+</main>
+
+<script>
+(() => {
+
+  // ==========================================
+  // SUPABASE CONFIGURATION
+  // ==========================================
+
+  const SUPABASE_URL =
+    "https://jwqnepzmmnpfmyqiqifw.supabase.co";
+
+  const SUPABASE_PUBLISHABLE_KEY =
+    "sb_publishable_FKzvz_0GP4Up3ZGLj2x4dg_p0GLDCcF";
+
+  const PRODUCT_IMAGE_BUCKET = "product-images";
+
+  const $ = id => document.getElementById(id);
+
+  const db = window.supabase?.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  if (!db) {
+    $("message").textContent =
+      "Supabase library failed to load. Please reload the page.";
+    return;
+  }
+
+  // ==========================================
+  // GLOBAL VARIABLES
+  // ==========================================
+
+  let products = [];
+  let orders = [];
+  let activeTab = "products";
+
+  let selectedImageFile = null;
+  let previewObjectUrl = null;
+
+  const selectedOrderIds = new Set();
+
+  // ==========================================
+  // COMMON FUNCTIONS
+  // ==========================================
+
+  const money = value =>
+    new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 2
+    }).format(Number(value || 0));
+
+  function message(text) {
+    $("message").textContent = text || "";
+  }
+
+  function show(id, visible) {
+    $(id).classList.toggle("hidden", !visible);
+  }
+
+  function cell(row, value) {
+    const td = document.createElement("td");
+    td.textContent = value == null ? "" : String(value);
+    row.appendChild(td);
+    return td;
+  }
+
+  function actionButton(label, className, callback) {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.textContent = label;
+
+    if (className) {
+      button.className = className;
+    }
+
+    button.addEventListener("click", callback);
+
+    return button;
+  }
+
+  // ==========================================
+  // PRODUCT IMAGE PREVIEW
+  // ==========================================
+
+  function revokePreviewUrl() {
+    if (previewObjectUrl) {
+      URL.revokeObjectURL(previewObjectUrl);
+      previewObjectUrl = null;
+    }
+  }
+
+  function showImagePreview(url) {
+    if (!url) {
+      $("imagePreviewBox").classList.add("hidden");
+      $("imagePreview").removeAttribute("src");
+      return;
+    }
+
+    $("imagePreview").src = url;
+    $("imagePreviewBox").classList.remove("hidden");
+  }
+
+  // SELECT IMAGE
+  $("pImageFile").addEventListener("change", event => {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      message("Please select a JPG, PNG or WEBP image.");
+      event.target.value = "";
+      selectedImageFile = null;
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      message("Image size must be less than 5 MB.");
+      event.target.value = "";
+      selectedImageFile = null;
+      return;
+    }
+
+    selectedImageFile = file;
+
+    revokePreviewUrl();
+
+    previewObjectUrl = URL.createObjectURL(file);
+
+    showImagePreview(previewObjectUrl);
+
+    message("Image selected. Save the product to upload it.");
+
+  });
+
+  // REMOVE SELECTED IMAGE
+  $("removeSelectedImage").addEventListener("click", () => {
+
+    selectedImageFile = null;
+
+    $("pImageFile").value = "";
+
+    revokePreviewUrl();
+
+    // Restore the previously saved image when editing.
+    showImagePreview($("pImage").value.trim());
+
+    message("Selected image removed.");
+
+  });
+
+  // ==========================================
+  // UPLOAD PRODUCT IMAGE TO SUPABASE STORAGE
+  // ==========================================
+
+  async function uploadProductImage(file) {
+
+    if (!file) {
+      return $("pImage").value.trim();
+    }
+
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    const uniqueName =
+      `products/${Date.now()}-${crypto.randomUUID()}.${extension}`;
+
+    const { data, error } = await db.storage
+      .from(PRODUCT_IMAGE_BUCKET)
+      .upload(uniqueName, file, {
+        contentType: file.type,
+        upsert: false
+      });
+
+    if (error) throw error;
+
+    const { data: publicData } = db.storage
+      .from(PRODUCT_IMAGE_BUCKET)
+      .getPublicUrl(data.path);
+
+    if (!publicData?.publicUrl) {
+      throw new Error("Could not generate product image URL.");
+    }
+
+    return publicData.publicUrl;
+  }
+
+  // ==========================================
+  // ADMIN ACCESS
+  // ==========================================
+
+  async function checkAdmin() {
+
+    const {
+      data: { user },
+      error
+    } = await db.auth.getUser();
+
+    if (error) throw error;
+
+    if (!user) {
+
+      show("loginPanel", true);
+      show("dashboard", false);
+      show("logoutBtn", false);
+
+      message("Please sign in to continue.");
+
+      return false;
+    }
+
+    const { data, error: adminError } = await db
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (adminError) throw adminError;
+
+    if (!data) {
+
+      await db.auth.signOut();
+
+      show("loginPanel", true);
+      show("dashboard", false);
+      show("logoutBtn", false);
+
+      message("This email is not authorized for the admin dashboard.");
+
+      return false;
+    }
+
+    show("loginPanel", false);
+    show("dashboard", true);
+    show("logoutBtn", true);
+
+    return true;
+  }
+
+  // ==========================================
+  // TAB SWITCHING
+  // ==========================================
+
+  function switchTab(tab) {
+
+    activeTab = tab;
+
+    const isProducts = tab === "products";
+
+    show("productsSection", isProducts);
+    show("ordersSection", !isProducts);
+
+    $("productsTab").classList.toggle("secondary", !isProducts);
+    $("ordersTab").classList.toggle("secondary", isProducts);
+
+  }
+
+  // ==========================================
+  // LOAD PRODUCTS
+  // ==========================================
+
+  async function loadProducts() {
+
+    const { data, error } = await db
+      .from("products")
+      .select("*")
+      .order("id", { ascending: false });
+
+    if (error) throw error;
+
+    products = data || [];
+
+    renderProducts();
+  }
+
+  // ==========================================
+  // DISPLAY PRODUCTS
+  // ==========================================
+
+  function renderProducts() {
+
+    $("productCount").textContent = products.length;
+
+    $("lowStock").textContent = products.filter(
+      p => Number(p.stock) <= 5
+    ).length;
+
+    const tbody = $("productRows");
+
+    tbody.replaceChildren();
+
+    products.forEach(p => {
+
+      const tr = document.createElement("tr");
+
+      cell(tr, p.name);
+      cell(tr, money(p.price));
+      cell(tr, p.stock);
+      cell(tr, p.active ? "Visible" : "Hidden");
+
+      const td = document.createElement("td");
+      const actions = document.createElement("div");
+
+      actions.className = "actions";
+
+      actions.appendChild(
+        actionButton("Edit", "secondary", () => editProduct(p))
+      );
+
+      actions.appendChild(
+        actionButton(
+          p.active ? "Hide" : "Show",
+          "secondary",
+          event => toggleProduct(p, event.currentTarget)
+        )
+      );
+
+      td.appendChild(actions);
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+
+    });
+
+  }
+
+  // ==========================================
+  // EDIT PRODUCT
+  // ==========================================
+
+  function editProduct(p) {
+
+    revokePreviewUrl();
+
+    selectedImageFile = null;
+
+    $("productId").value = p.id;
+    $("pName").value = p.name || "";
+    $("pCategory").value = p.category || "Skin Care";
+    $("pPrice").value = p.price ?? 0;
+    $("pOldPrice").value = p.old_price ?? "";
+    $("pStock").value = p.stock ?? 0;
+    $("pOffer").value = p.offer || "";
+
+    $("pImage").value = p.image || "";
+    $("pImageFile").value = "";
+
+    showImagePreview(p.image || "");
+
+    $("pDescription").value = p.description || "";
+    $("pActive").checked = !!p.active;
+
+    $("productFormTitle").textContent = "Edit product";
+
+    message("Editing product: " + p.name);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+
+  }
+
+  // ==========================================
+  // CLEAR PRODUCT FORM
+  // ==========================================
+
+  function clearForm() {
+
+    $("productForm").reset();
+
+    $("productId").value = "";
+    $("pCategory").value = "Skin Care";
+    $("pStock").value = 0;
+    $("pActive").checked = true;
+
+    $("pImage").value = "";
+    $("pImageFile").value = "";
+
+    selectedImageFile = null;
+
+    revokePreviewUrl();
+
+    showImagePreview("");
+
+    $("productFormTitle").textContent = "Add product";
+
+  }
+
+  // ==========================================
+  // SHOW / HIDE PRODUCT
+  // ==========================================
+
+  async function toggleProduct(p, button) {
+
+    if (button.disabled) return;
+
+    const newStatus = !p.active;
+
+    try {
+
+      button.disabled = true;
+
+      message("Updating product visibility...");
+
+      const { data, error } = await db
+        .from("products")
+        .update({
+          active: newStatus,
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", p.id)
+        .select("id, active")
+        .single();
+
+      if (error) throw error;
+
+      if (!data) {
+        throw new Error(
+          "Product was not updated. Please check admin permissions."
+        );
+      }
+
+      if (data.active !== newStatus) {
+        throw new Error("The saved visibility status does not match.");
+      }
+
+      await loadProducts();
+
+      message(
+        newStatus
+          ? "Product is now ACTIVE and visible."
+          : "Product is now INACTIVE and hidden."
+      );
+
+    } catch (error) {
+
+      console.error("Product visibility error:", error);
+
+      message("Could not update visibility: " + error.message);
+
+    } finally {
+
+      button.disabled = false;
+
+    }
+
+  }
+
+  // ==========================================
+  // ADD / UPDATE PRODUCT
+  // ==========================================
+
+  $("productForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const saveButton = $("saveProductBtn");
+
+    try {
+
+      saveButton.disabled = true;
+
+      message("Saving product...");
+
+      const id = $("productId").value;
+
+      // Upload new image or retain the existing image URL.
+      const imageUrl = selectedImageFile
+        ? await uploadProductImage(selectedImageFile)
+        : $("pImage").value.trim();
+
+      const record = {
+
+        name: $("pName").value.trim(),
+
+        category: $("pCategory").value.trim() || "Skin Care",
+
+        price: Number($("pPrice").value),
+
+        old_price: $("pOldPrice").value === ""
+          ? null
+          : Number($("pOldPrice").value),
+
+        stock: Number($("pStock").value),
+
+        offer: $("pOffer").value.trim(),
+
+        image: imageUrl,
+
+        description: $("pDescription").value.trim(),
+
+        active: $("pActive").checked,
+
+        updated_at: new Date().toISOString()
+
+      };
+
+      let result;
+
+      if (id) {
+
+        result = await db
+          .from("products")
+          .update(record)
+          .eq("id", id)
+          .select();
+
+      } else {
+
+        result = await db
+          .from("products")
+          .insert(record)
+          .select();
+
+      }
+
+      if (result.error) throw result.error;
+
+      if (!result.data || result.data.length === 0) {
+
+        throw new Error(
+          "No product was saved. Check admin permissions."
+        );
+
+      }
+
+      clearForm();
+
+      await loadProducts();
+
+      message("Product saved successfully.");
+
+    } catch (error) {
+
+      console.error("Save product error:", error);
+
+      message("Could not save product: " + error.message);
+
+    } finally {
+
+      saveButton.disabled = false;
+
+    }
+
+  });
+
+  $("cancelEdit").addEventListener("click", () => {
+
+    clearForm();
+
+    message("Product form cleared.");
+
+  });
+
+  // ==========================================
+  // LOAD ORDERS
+  // ==========================================
+
+  async function loadOrders() {
+
+    const { data, error } = await db
+      .from("orders")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    orders = data || [];
+
+    // Remove selections for orders that no longer exist.
+    const existingIds = new Set(orders.map(o => String(o.id)));
+
+    [...selectedOrderIds].forEach(id => {
+      if (!existingIds.has(id)) {
+        selectedOrderIds.delete(id);
+      }
+    });
+
+    renderOrders();
+
+  }
+
+  // ==========================================
+  // LOCAL DATE FORMAT
+  // ==========================================
+
+  function localDate(dateValue) {
+
+    if (!dateValue) return "";
+
+    const d = new Date(dateValue);
+
+    if (Number.isNaN(d.getTime())) return "";
+
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+
+  }
+
+  // ==========================================
+  // FILTER ORDERS
+  // ==========================================
+
+  function getFilteredOrders() {
+
+    const os = $("filterOrderStatus").value;
+    const ps = $("filterPaymentStatus").value;
+
+    const from = $("filterFromDate").value;
+    const to = $("filterToDate").value;
+
+    return orders.filter(o => {
+
+      const orderStatus =
+        String(o.order_status || "pending").toLowerCase();
+
+      const paymentStatus =
+        String(o.payment_status || "pending").toLowerCase();
+
+      const day = localDate(o.created_at);
+
+      if (os !== "all" && orderStatus !== os) return false;
+
+      if (ps !== "all" && paymentStatus !== ps) return false;
+
+      if (from && (!day || day < from)) return false;
+
+      if (to && (!day || day > to)) return false;
+
+      return true;
+
+    });
+
+  }
+
+  // ==========================================
+  // UPDATE SELECTION COUNT
+  // ==========================================
+
+  function updateSelectionCount() {
+
+    $("selectedOrderCount").textContent =
+      `${selectedOrderIds.size} selected`;
+
+    const filtered = getFilteredOrders();
+
+    $("selectAllOrders").checked =
+      filtered.length > 0 &&
+      filtered.every(o =>
+        selectedOrderIds.has(String(o.id))
+      );
+
+  }
+
+  // ==========================================
+  // DISPLAY ORDERS
+  // ==========================================
+
+  function renderOrders() {
+
+    $("orderCount").textContent = orders.length;
+
+    $("paidSales").textContent = money(
+      orders
+        .filter(o =>
+          String(o.payment_status || "").toLowerCase() === "paid"
+        )
+        .reduce((sum, o) => sum + Number(o.total || 0), 0)
+    );
+
+    const filteredOrders = getFilteredOrders();
+
+    $("filteredOrderCount").textContent =
+      `${filteredOrders.length} orders`;
+
+    $("selectedOrderCount").textContent =
+      `${selectedOrderIds.size} selected`;
+
+    const tbody = $("orderRows");
+
+    tbody.replaceChildren();
+
+    filteredOrders.forEach(o => {
+
+      const tr = document.createElement("tr");
+
+      // SELECT CHECKBOX
+      const selectCell = document.createElement("td");
+
+      const checkbox = document.createElement("input");
+
+      checkbox.type = "checkbox";
+
+      checkbox.checked = selectedOrderIds.has(String(o.id));
+
+      checkbox.addEventListener("change", () => {
+
+        if (checkbox.checked) {
+          selectedOrderIds.add(String(o.id));
+        } else {
+          selectedOrderIds.delete(String(o.id));
+        }
+
+        updateSelectionCount();
+
+      });
+
+      selectCell.appendChild(checkbox);
+
+      tr.appendChild(selectCell);
+
+      // DATE
+      cell(
+        tr,
+        o.created_at
+          ? new Date(o.created_at).toLocaleString("en-IN")
+          : ""
+      );
+
+      // CUSTOMER
+      cell(
+        tr,
+        (o.customer_name || "Customer") +
+        (o.phone ? "\n" + o.phone : "")
+      );
+
+      // TOTAL
+      cell(tr, money(o.total));
+
+      // PAYMENT
+      cell(tr, o.payment_status || "pending");
+
+      // ORDER STATUS
+      const statusCell = document.createElement("td");
+
+      const select = document.createElement("select");
+
+      [
+        "pending",
+        "confirmed",
+        "processing",
+        "shipped",
+        "delivered",
+        "cancelled"
+      ].forEach(status => {
+
+        const option = document.createElement("option");
+
+        option.value = status;
+        option.textContent = status;
+
+        option.selected =
+          String(o.order_status || "pending").toLowerCase() === status;
+
+        select.appendChild(option);
+
+      });
+
+      statusCell.appendChild(select);
+
+      tr.appendChild(statusCell);
+
+      // ACTIONS
+      const actionCell = document.createElement("td");
+
+      const actions = document.createElement("div");
+
+      actions.className = "actions";
+
+      actions.appendChild(
+        actionButton("Print / PDF", "secondary", () => {
+          printInvoices([o]);
+        })
+      );
+
+      actions.appendChild(
+        actionButton("Save", "secondary", async () => {
+
+          try {
+
+            message("Updating order...");
+
+            const { error } = await db
+              .from("orders")
+              .update({
+                order_status: select.value
+              })
+              .eq("id", o.id);
+
+            if (error) throw error;
+
+            o.order_status = select.value;
+
+            message("Order status updated.");
+
+            renderOrders();
+
+          } catch (error) {
+
+            console.error("Order update error:", error);
+
+            message("Could not update order: " + error.message);
+
+          }
+
+        })
+      );
+
+      actionCell.appendChild(actions);
+
+      tr.appendChild(actionCell);
+
+      tbody.appendChild(tr);
+
+    });
+
+    updateSelectionCount();
+
+  }
+
+  // ==========================================
+  // SELECT ALL FILTERED ORDERS
+  // ==========================================
+
+  $("selectAllOrders").addEventListener("change", event => {
+
+    const filtered = getFilteredOrders();
+
+    filtered.forEach(o => {
+
+      const id = String(o.id);
+
+      if (event.target.checked) {
+        selectedOrderIds.add(id);
+      } else {
+        selectedOrderIds.delete(id);
+      }
+
+    });
+
+    renderOrders();
+
+  });
+
+  // ==========================================
+  // FILTER EVENTS
+  // ==========================================
+
+  [
+    "filterOrderStatus",
+    "filterPaymentStatus",
+    "filterFromDate",
+    "filterToDate"
+  ].forEach(id => {
+
+    $(id).addEventListener("change", renderOrders);
+
+  });
+
+  // ==========================================
+  // CLEAR FILTERS
+  // ==========================================
+
+  $("clearOrderFilters").addEventListener("click", () => {
+
+    $("filterOrderStatus").value = "all";
+    $("filterPaymentStatus").value = "all";
+
+    $("filterFromDate").value = "";
+    $("filterToDate").value = "";
+
+    renderOrders();
+
+  });
+
+  // ==========================================
+  // PRINT FILTERED INVOICES
+  // ==========================================
+
+  $("printFilteredOrders").addEventListener("click", () => {
+
+    const matches = getFilteredOrders();
+
+    if (!matches.length) {
+      return message("No orders match the selected filters.");
+    }
+
+    printInvoices(matches);
+
+  });
+
+  // ==========================================
+  // PRINT SELECTED INVOICES
+  // ==========================================
+
+  $("printSelectedOrders").addEventListener("click", () => {
+
+    const selected = orders.filter(o =>
+      selectedOrderIds.has(String(o.id))
+    );
+
+    if (!selected.length) {
+      return message("Please select at least one order.");
+    }
+
+    printInvoices(selected);
+
+  });
+
+  // ==========================================
+  // PRINT ALL INVOICES
+  // ==========================================
+
+  $("printAllOrders").addEventListener("click", () => {
+
+    if (!orders.length) {
+      return message("There are no orders to print.");
+    }
+
+    printInvoices(orders);
+
+  });
+
+  // ==========================================
+  // INVOICE HELPERS
+  // ==========================================
+
+  function printEscape(value) {
+
+    return String(value == null ? "" : value).replace(/[&<>"']/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[c]));
+
+  }
+
+  function orderItems(o) {
+
+    let items = o.items || o.order_items || o.products || [];
+
+    if (typeof items === "string") {
+
+      try {
+        items = JSON.parse(items);
+      } catch (_) {
+        items = [];
+      }
+
+    }
+
+    return Array.isArray(items) ? items : [];
+
+  }
+
+  // ==========================================
+  // PRINT INVOICES
+  // ==========================================
+
+  function printInvoices(list) {
+
+    const w = window.open("", "_blank");
+
+    if (!w) {
+      return message("Allow pop-ups for this admin page to print invoices.");
+    }
+
+    const pages = list.map((o, i) => {
+
+      const items = orderItems(o);
+
+      const rows = items.length
+        ? items.map(item => {
+
+            const name =
+              item.name ||
+              item.product_name ||
+              item.title ||
+              "Product";
+
+            const qty = Number(item.qty || item.quantity || 1);
+
+            const price = Number(item.price || item.unit_price || 0);
+
+            return `
+              <tr>
+                <td>${printEscape(name)}</td>
+                <td>${qty}</td>
+                <td>${money(price)}</td>
+                <td>${money(qty * price)}</td>
+              </tr>
+            `;
+
+          }).join("")
+        : `
+          <tr>
+            <td colspan="4">
+              Product-wise details are not available in this order record.
+            </td>
+          </tr>
+        `;
+
+      const subtotal = Number(o.subtotal ?? o.total ?? 0);
+
+      const delivery = Number(
+        o.delivery_charge ?? o.delivery ?? 0
+      );
+
+      const total = Number(
+        o.total ?? o.final_amount ?? subtotal + delivery
+      );
+
+      const address = [
+        o.address,
+        o.city,
+        o.state,
+        o.pincode || o.postal_code
+      ].filter(Boolean).join(", ");
+
+      return `
+
+        <article class="invoice ${i ? "new-page" : ""}">
+
+          <header>
+            <h1>MOM'S TWIN BLISS</h1>
+            <p>SKIN &amp; HAIR CARE</p>
+            <h2>ORDER INVOICE</h2>
+          </header>
+
+          <div class="meta">
+
+            <div>
+              <b>Order ID:</b>
+              ${printEscape(o.order_number || o.order_id || o.id || "-")}
+              <br>
+
+              <b>Date:</b>
+              ${printEscape(
+                o.created_at
+                  ? new Date(o.created_at).toLocaleString("en-IN")
+                  : "-"
+              )}
+            </div>
+
+            <div>
+              <b>Payment:</b>
+              ${printEscape(o.payment_status || "pending").toUpperCase()}
+              <br>
+
+              <b>Order status:</b>
+              ${printEscape(o.order_status || "pending").toUpperCase()}
+            </div>
+
+          </div>
+
+          <h3>Bill to</h3>
+
+          <p>
+            <b>
+              ${printEscape(o.customer_name || o.name || "Customer")}
+            </b>
+            <br>
+
+            ${printEscape(o.phone || "")}
+
+            ${address ? "<br>" + printEscape(address) : ""}
+          </p>
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              ${rows}
+            </tbody>
+
+          </table>
+
+          <div class="totals">
+
+            <p>Subtotal: ${money(subtotal)}</p>
+
+            <p>Delivery: ${money(delivery)}</p>
+
+            <h3>Total: ${money(total)}</h3>
+
+          </div>
+
+          <footer>
+            Thank you for shopping with Mom's Twin Bliss!
+            <br>
+            @momstwinbliss
+          </footer>
+
+        </article>
+
+      `;
+
+    }).join("");
+
+    w.document.open();
+
+    w.document.write(`
+
+      <!doctype html>
+
+      <html>
+
+      <head>
+
+        <meta charset="utf-8">
+
+        <title>Mom's Twin Bliss Invoices</title>
+
+        <style>
+
+          body {
+            font-family: Arial, sans-serif;
+            color: #343b32;
+            padding: 20px;
+          }
+
+          .invoice {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 24px;
+            border: 1px solid #ddd;
+          }
+
+          .invoice header {
+            text-align: center;
+            border-bottom: 2px solid #d58d9b;
+            padding-bottom: 12px;
+          }
+
+          .invoice h1 {
+            margin: 0;
+            color: #b96e91;
+          }
+
+          .meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            margin: 20px 0;
+          }
+
+          .invoice table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+          }
+
+          .invoice th,
+          .invoice td {
+            border: 1px solid #ddd;
+            padding: 9px;
+            text-align: left;
+          }
+
+          .totals {
+            text-align: right;
+            margin-top: 16px;
+          }
+
+          .totals h3 {
+            color: #b96e91;
+          }
+
+          .invoice footer {
+            text-align: center;
+            border-top: 1px solid #ddd;
+            margin-top: 28px;
+            padding-top: 14px;
+            color: #777;
+          }
+
+          .new-page {
+            page-break-before: always;
+            break-before: page;
+          }
+
+          @media print {
+
+            body {
+              padding: 0;
+            }
+
+            .invoice {
+              border: 0;
+              page-break-after: always;
+              break-after: page;
+            }
+
+            .invoice:last-child {
+              page-break-after: auto;
+              break-after: auto;
+            }
+
+          }
+
+        </style>
+
+      </head>
+
+      <body>
+
+        ${pages}
+
+        <script>
+          window.onload = () => {
+            window.focus();
+            window.print();
+          };
+        <\/script>
+
+      </body>
+
+      </html>
+
+    `);
+
+    w.document.close();
+
+  }
+
+  // ==========================================
+  // REFRESH DASHBOARD
+  // ==========================================
+
+  async function refresh() {
+
+    try {
+
+      const {
+        data: { session },
+        error
+      } = await db.auth.getSession();
+
+      if (error) throw error;
+
+      if (!session) {
+
+        show("loginPanel", true);
+        show("dashboard", false);
+        show("logoutBtn", false);
+
+        message("Please sign in with your admin email and password.");
+
+        return;
+
+      }
+
+      message("Checking admin access...");
+
+      if (!(await checkAdmin())) return;
+
+      await Promise.all([
+        loadProducts(),
+        loadOrders()
+      ]);
+
+      switchTab(activeTab);
+
+      message("Dashboard updated successfully.");
+
+    } catch (error) {
+
+      console.error("Dashboard error:", error);
+
+      message("Could not load dashboard: " + error.message);
+
+    }
+
+  }
+
+  // ==========================================
+  // LOGIN
+  // ==========================================
+
+  $("loginForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    try {
+
+      message("Signing in...");
+
+      const { error } = await db.auth.signInWithPassword({
+
+        email: $("email").value.trim(),
+
+        password: $("password").value
+
+      });
+
+      if (error) throw error;
+
+      await refresh();
+
+    } catch (error) {
+
+      console.error("Login error:", error);
+
+      message("Login failed: " + error.message);
+
+    }
+
+  });
+
+  // ==========================================
+  // LOGOUT
+  // ==========================================
+
+  $("logoutBtn").addEventListener("click", async () => {
+
+    try {
+
+      const { error } = await db.auth.signOut();
+
+      if (error) throw error;
+
+      show("dashboard", false);
+      show("loginPanel", true);
+      show("logoutBtn", false);
+
+      clearForm();
+
+      message("You have logged out.");
+
+    } catch (error) {
+
+      message("Logout failed: " + error.message);
+
+    }
+
+  });
+
+  // ==========================================
+  // TAB EVENTS
+  // ==========================================
+
+  $("productsTab").addEventListener("click", () => {
+    switchTab("products");
+  });
+
+  $("ordersTab").addEventListener("click", () => {
+    switchTab("orders");
+  });
+
+  $("refreshBtn").addEventListener("click", refresh);
+
+  // ==========================================
+  // INITIAL LOAD
+  // ==========================================
+
+  refresh();
+
+})();
+</script>
+
+</body>
+</html>
